@@ -421,40 +421,14 @@ def replace_above_separator2(file_path: str) -> bool:
         return False
 
 def get_duration_ffmpeg_fast(file_path):
-    """
-    用 FFmpeg 获取音频时长并返回 MM:SS 格式
-
-    参数:
-        file_path: 音频文件路径
-        ffprobe_path: ffprobe可执行文件路径（默认从环境变量查找）
-
-    返回:
-        str: 格式为 "MM:SS" 的时长（如 "03:45"），失败返回 "00:00"
-    """
-    cmd = [
-        "ffprobe.dll",
-        '-v', 'error',
-        '-select_streams', 'a',
-        '-show_entries', 'format=duration',
-        '-of', 'csv=p=0',
-        file_path
-    ]
+    """解析时长 不解析标签"""
     try:
-        # 获取原始秒数
-        result = subprocess.run(cmd, capture_output=True, text=True, check=True,
-                                creationflags=subprocess.CREATE_NO_WINDOW,
-                                shell=True
-                                )
-        total_seconds = round(float(result.stdout.strip()))
-
-        # 转换为 MM:SS
-        minutes = total_seconds // 60
-        seconds = total_seconds % 60
-        return f"{minutes:01d}:{seconds:02d}"  # 补零对齐
-
-    except Exception as e:
-        print(f"FFmpeg 解析失败: {e}")
-        return "00:00"  # 失败返回默认值
+        # 不解析 ID3 标签
+        audio = MP3(file_path, ID3= None)
+        total = int(audio.info.length)
+        return f"{total // 60}:{total % 60:02d}"
+    except Exception:
+        return "0:00"
 
 def get_duration_ffmpeg_fast2(file_path):
     """FFmpeg 最快解析（无缓存，首次调用约 5-50ms）"""
