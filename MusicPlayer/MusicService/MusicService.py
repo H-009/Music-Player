@@ -424,35 +424,22 @@ def get_duration_ffmpeg_fast(file_path):
     """解析时长 不解析标签"""
     try:
         # 不解析 ID3 标签
-        audio = MP3(file_path, ID3= None)
+        audio = MP3(file_path, ID3=None)
         total = int(audio.info.length)
         return f"{total // 60}:{total % 60:02d}"
     except Exception:
         return "0:00"
 
 def get_duration_ffmpeg_fast2(file_path):
-    """FFmpeg 最快解析（无缓存，首次调用约 5-50ms）"""
-    cmd = [
-        'ffprobe.dll',
-        '-v', 'error',          # 屏蔽日志
-        '-select_streams', 'a', # 仅检查音频流
-        '-show_entries', 'format=duration',
-        '-of', 'csv=p=0',       # 纯数字输出（无格式）
-        file_path
-    ]
+    """
+    获取音频时长，返回秒数（int）
+    """
     try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            check=True,
-            creationflags=subprocess.CREATE_NO_WINDOW,
-            shell=True
-        )
-        return round(float(result.stdout.strip()))
+        audio = MP3(file_path, ID3=None)
+        return int(audio.info.length)
     except Exception as e:
-        print(f"FFmpeg 解析失败: {e}")
-        return None
+        print(f"解析失败: {e}")
+        return 0
 
 def find_list_indices(list_widget: QListWidget,
                       target: str,
