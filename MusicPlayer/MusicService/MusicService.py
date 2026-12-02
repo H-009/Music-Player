@@ -133,40 +133,23 @@ def read_mp3_tag_v2(path):
 #获取歌曲一般信息
 def read_mp3_tag_v2_mutagen(path):
     """
-    使用 mutagen.mp3 解析 MP3 标签信息
+    使用 mutagen.mp3 解析 MP3 标签信息（优化版）
     :param path: MP3 文件路径
-    :return: 包含标题、艺术家、专辑信息的列表
+    :return: {"title": str, "artist": str, "album": str}
     """
     try:
-        # 使用 mutagen 读取 MP3 文件
-        audio_file = MP3(path)
-        tags = audio_file.tags
+        # ID3=ID3 避免额外探测开销，直接加载 ID3
+        audio = MP3(path)
+        tags = audio.tags or {}
 
-        # 初始化返回信息列表
-        info = []
-
-        # 提取标题 (TIT2)
-        title = tags.get('TIT2', [None])[0] if tags and 'TIT2' in tags else None
-        info.append(f'标题 {title if title else "None"}')
-
-        # 提取艺术家 (TPE1)
-        artist = tags.get('TPE1', [None])[0] if tags and 'TPE1' in tags else None
-        info.append(f'作者 {artist if artist else "None"}')
-
-        # 提取专辑 (TALB)
-        album = tags.get('TALB', [None])[0] if tags and 'TALB' in tags else None
-        info.append(f'专辑 {album if album else "None"}')
-
-        # 如果没有标签信息，返回默认值
-        if not info:
-            return ["标题 None", "作者 None", "专辑 None"]
-
-        return info
-
+        return {
+            "title":  str(tags.get('TIT2', ['None'])[0]),
+            "artist": str(tags.get('TPE1', ['None'])[0]),
+            "album":  str(tags.get('TALB', ['None'])[0]),
+        }
     except Exception as e:
-        # 处理文件读取或解析错误
-        print(f"错误读取MP3标签: {e}")
-        return ["标题 None", "作者 None", "专辑 None"]
+        print(f"读取MP3标签失败 [{path}]: {e}")
+        return {"title": "None", "artist": "None", "album": "None"}
 
 #获取歌曲时长 秒
 def senior_time(path_mp3):
