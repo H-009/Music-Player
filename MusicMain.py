@@ -1371,10 +1371,10 @@ class MainUI(MusicUI.Ui_MusicPlayer):
 
             # 使用现有的信息
             id3v2 = self.music_service.read_mp3_tag_v2_mutagen(self.path_playlist_folder+self.path_playlist+'/'+path_music+".mp3")
-            self.music.music_title_Label_2.setText(id3v2[0])
-            self.music.music_artist_Label_2.setText(id3v2[1])
-            self.music.music_album_Label_2.setText(id3v2[2])
-            self.music.music_name_Label.setText(id3v2[0][3:])
+            self.music.music_title_Label_2.setText(f"标题 {id3v2['title']}")
+            self.music.music_artist_Label_2.setText(f"艺术家 {id3v2['artist']}")
+            self.music.music_album_Label_2.setText(f"专辑 {id3v2['album']}")
+            self.music.music_name_Label.setText(id3v2['title'])
 
         except Exception as a:
             print(a)
@@ -2097,6 +2097,7 @@ class MainUI(MusicUI.Ui_MusicPlayer):
         self.music_tip.HoverToolTip(self.music.state_Button, "播放模式")
         self.music_tip.HoverToolTip(self.music.volume_Button, "音量")
         self.music_tip.HoverToolTip(self.music.clock_Button, "定时关闭")
+        self.music_tip.HoverToolTip(self.music.lyric_Button, "桌面歌词")
         self.music_tip.HoverToolTip(self.music.like_Button, "喜欢")
 
         self.music_tip.HoverToolTip(self.music.up_Button, "上一首")
